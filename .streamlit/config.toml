@@ -1,6 +1,6 @@
 [theme]
-base = "light"
-primaryColor = "#334155"              # Slate navy (buttons, active tabs, navigation)
-backgroundColor = "#F8FAFC"           # Clean cool off-white for the main dashboard canvas
-secondaryBackgroundColor = "#F1F5F9"  # Soft blue-gray for the sidebar, stat cards, and pipeline boxes
-textColor = "#1E293B"                 # Dark charcoal (highly readable, professional typography)
+base = "light"                        # bright background
+primaryColor = "#2563EB"              # blue buttons, tabs and filters
+backgroundColor = "#FFFFFF"           # page
+secondaryBackgroundColor = "#EFF6FF"  # sidebar and boxes
+textColor = "#0F172A"                 # dark text
