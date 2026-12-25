@@ -1,0 +1,6 @@
+step,result
+1. Extract,"air 150432 rows, wind 150432 rows"
+2. Clean (pandas),"air 150432 rows, wind 150432 rows"
+3. Validate (Pydantic),"300863 valid, 1 rejected"
+4. Transform,6248 daily rows
+5. Load (CSV),"6248 rows saved, no duplicates"
