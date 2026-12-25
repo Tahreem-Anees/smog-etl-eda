@@ -1,0 +1,6 @@
+[theme]
+base = "light"                        # bright background
+primaryColor = "#2563EB"              # blue buttons, tabs and filters
+backgroundColor = "#FFFFFF"           # page
+secondaryBackgroundColor = "#EFF6FF"  # sidebar and boxes
+textColor = "#0F172A"                 # dark text
