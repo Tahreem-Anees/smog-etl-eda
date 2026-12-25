@@ -11,25 +11,45 @@ def load_data():  # used by eda.py and app.py
     return pd.read_csv(CSV_FILE, parse_dates=["date"])  # read date column as dates
 
 
-def new_chart(title, ylabel):  # used by all questions
-    """Make an empty chart."""
-    fig = Figure(figsize=(8, 4), layout="tight")  # the picture
-    ax = fig.subplots()                           # the drawing area
-    ax.set_title(title)  # chart heading
-    ax.set_ylabel(ylabel)  # label of the side axis
-    return fig, ax  # send the chart back
+# One fixed colour for every season and city, so charts are easy to read
+COLORS = {
+    "Winter": "#2563EB", "Spring": "#10B981", "Summer": "#EAB308",
+    "Monsoon": "#06B6D4", "Post-monsoon": "#F97316",
+    "Lahore": "#2563EB", "Faisalabad": "#F97316",
+    "Islamabad": "#10B981", "Karachi": "#8B5CF6",
+}
 
 
-def group_chart(df, column, title):  # used for Q1 and Q2
+def new_chart(title, ylabel):
+    """Make an empty chart with a clean style."""
+    fig = Figure(figsize=(7, 4), layout="tight", facecolor="white")  # the picture
+    ax = fig.subplots()                                              # the drawing area
+    ax.set_title(title, loc="left", fontsize=13, fontweight="bold", color="#0F172A")
+    ax.set_ylabel(ylabel, color="#475569")
+    ax.spines[["top", "right"]].set_visible(False)  # remove top and right borders
+    ax.grid(axis="y", color="#E2E8F0")              # light horizontal lines
+    ax.set_axisbelow(True)                          # lines stay behind the bars
+    return fig, ax
+
+
+def draw_bars(ax, percent, colors):
+    """Coloured bars with the value written on top."""
+    bars = ax.bar(percent.index.astype(str), percent.values, color=colors, width=0.6)
+    ax.bar_label(bars, fmt="%.1f%%", padding=3, fontweight="bold")  # number on each bar
+    ax.margins(y=0.15)                                              # space for the numbers
+
+
+def group_chart(df, column, title):
     """Share of smog days for each group (season or city)."""
     percent = df.groupby(column)["smog_today"].mean() * 100  # % of smog days
     days = df.groupby(column)["smog_today"].sum()            # number of smog days
     top = percent.idxmax()                                   # group with highest %
 
-    fig, ax = new_chart(title, "% of days with smog")  # empty chart
-    ax.bar(percent.index, percent.values)  # draw the bars
-    finding = f"{top} has the highest share: {percent[top]:.1f}% ({days[top]} smog days)."  # answer in words
-    return fig, finding  # chart and answer
+    fig, ax = new_chart(title, "% of days with smog")
+    percent = percent.sort_values(ascending=False)           # biggest bar first
+    draw_bars(ax, percent, [COLORS[name] for name in percent.index])
+    finding = f"{top} has the highest share: {percent[top]:.1f}% ({days[top]} smog days)."
+    return fig, finding
 
 
 def season_question(df):  # Q1
@@ -46,8 +66,10 @@ def year_question(df):  # Q3
     for city in df["city"].unique():  # one line for each city
         one = df[df["city"] == city]  # only this city
         yearly = one.groupby(one["date"].dt.year)["smog_today"].mean() * 100  # % of smog days per year
-        ax.plot(yearly.index.astype(str), yearly.values, marker="o", label=city)  # draw the line
-    ax.legend()  # shows which line is which city
+        ax.plot(yearly.index.astype(str), yearly.values, marker="o", linewidth=2.5,
+                color=COLORS[city], label=city)  # one coloured line
+    ax.set_ylim(bottom=0)  # start from 0, so small changes do not look big
+    ax.legend(frameon=False)  # shows which line is which city
 
     overall = df.groupby(df["date"].dt.year)["smog_today"].mean() * 100  # all cities
     parts = [f"{year}: {value:.1f}%" for year, value in overall.items()]  # text for each year
@@ -60,8 +82,8 @@ def wind_question(df):  # Q4
     level = pd.qcut(df["wind_speed"], 3, labels=["Low", "Medium", "High"])  # name the groups
     percent = df.groupby(level, observed=True)["smog_today"].mean() * 100  # % of smog days per group
 
-    fig, ax = new_chart("Wind level and smog", "% of days with smog")  # empty chart
-    ax.bar(percent.index.astype(str), percent.values)  # draw the bars
+    fig, ax = new_chart("Wind level and smog", "% of days with smog")
+    draw_bars(ax, percent, ["#DC2626", "#F59E0B", "#10B981"])  # red, orange, green
     parts = [f"{name} wind: {value:.1f}%" for name, value in percent.items()]  # text for each group
     finding = "Smog days: " + ", ".join(parts) + "."  # answer in words
     return fig, finding  # chart and answer
@@ -70,9 +92,11 @@ def wind_question(df):  # Q4
 def tomorrow_question(df):  # Q5
     r = df["pm2_5"].corr(df["tomorrow_pm2_5"])  # correlation, from -1 to 1
 
-    fig, ax = new_chart(f"Today vs tomorrow PM2.5 (r = {r:.2f})", "Tomorrow PM2.5")  # empty chart
-    ax.scatter(df["pm2_5"], df["tomorrow_pm2_5"], s=5, alpha=0.3)  # one dot per day
-    ax.set_xlabel("Today PM2.5")  # label of the bottom axis
+    fig, ax = new_chart(f"Today vs tomorrow PM2.5 (r = {r:.2f})", "Tomorrow PM2.5")
+    colors = df["smog_tomorrow"].map({0: "#0EA5E9", 1: "#DC2626"})  # blue = clear, red = smog
+    ax.scatter(df["pm2_5"], df["tomorrow_pm2_5"], s=8, alpha=0.4, c=colors)  # one dot per day
+    ax.axhline(75, color="#64748B", linestyle="--")  # smog limit line
+    ax.set_xlabel("Today PM2.5 (red dots = smog tomorrow)", color="#475569")
     finding = f"Correlation between today and tomorrow is r = {r:.2f}."  # answer in words
     return fig, finding  # chart and answer
 
