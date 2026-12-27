@@ -1,13 +1,20 @@
-"""Project settings. The API key comes from the .env file."""
+"""Project settings. The API key and API URLs come from the .env file."""
 from pydantic_settings import BaseSettings, SettingsConfigDict  # reads settings from .env
 
 
 class Settings(BaseSettings):  # our settings class
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")  # which file to read
     openweather_api_key: str = ""  # filled from OPENWEATHER_API_KEY in .env
+    air_url: str = ""             # filled from AIR_URL in .env
+    wind_url: str = ""            # filled from WIND_URL in .env
+    latest_url: str = ""          # filled from LATEST_URL in .env
 
 
-API_KEY = Settings().openweather_api_key  # the key, ready to use
+settings = Settings()                  # read the .env file once
+API_KEY = settings.openweather_api_key  # the key, ready to use
+AIR_URL = settings.air_url             # past PM2.5 and NO2 (no key needed)
+WIND_URL = settings.wind_url           # past wind speed (no key needed)
+LATEST_URL = settings.latest_url       # latest data (needs the key)
 
 # City name and its (latitude, longitude)
 CITIES = {  # the 4 cities we study

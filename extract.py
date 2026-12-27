@@ -5,11 +5,9 @@ import time  # to wait before trying again
 import pandas as pd  # tables
 import requests      # API calls
 
-from config import API_KEY, CITIES, START_DATE, END_DATE  # our settings
+from config import API_KEY, AIR_URL, WIND_URL, LATEST_URL  # from .env
+from config import CITIES, START_DATE, END_DATE            # other settings
 
-AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"             # past PM2.5, NO2
-WIND_URL = "https://archive-api.open-meteo.com/v1/archive"                    # past wind speed
-LATEST_URL = "https://api.openweathermap.org/data/2.5/air_pollution/history"  # needs API key
 TIMEZONE = "Asia/Karachi"  # Pakistan time
 
 
@@ -113,6 +111,9 @@ def extract():  # the main extract step
     """Download both datasets for all cities."""
     if API_KEY in ("", "paste_your_key_here"):  # key is missing
         raise SystemExit("No API key. Add it to the .env file.")  # stop with a message
+
+    if "" in (AIR_URL, WIND_URL, LATEST_URL):  # a URL is missing
+        raise SystemExit("API URL missing. Add the 3 URLs to .env (see .env.example).")
 
     air_tables = []   # one table for each city
     wind_tables = []  # one wind table for each city
